@@ -19,8 +19,12 @@
 
 #include "frmmain.h"
 
-int main(int argc, char *argv[])
-{
+int main(int argc, char* argv[]) {
+
+#ifdef Q_OS_LINUX
+    qputenv("QT_QPA_PLATFORM", "xcb");
+#endif
+
 #ifdef UNIX
     bool styleOverrided = false;
     for (int i = 0; i < argc; i++) if (QString(argv[i]).toUpper() == "-STYLE") {
@@ -47,20 +51,20 @@ int main(int argc, char *argv[])
     QString translationsFolder = qApp->applicationDirPath() + "/translations/";
     QString translationFileName = translationsFolder + "candle_" + loc + ".qm";
 
-    if(QFile::exists(translationFileName)) {
+    if (QFile::exists(translationFileName)) {
         QTranslator* translator = new QTranslator();
         if (translator->load(translationFileName)) a.installTranslator(translator); else delete translator;
     }
 
     QString baseTranslationFileName = translationsFolder + "qtbase_" + loc + ".qm";
 
-    if(QFile::exists(translationFileName)) {
+    if (QFile::exists(translationFileName)) {
         QTranslator* baseTranslator = new QTranslator();
         if (baseTranslator->load(baseTranslationFileName)) a.installTranslator(baseTranslator); else delete baseTranslator;
     }
 
 #ifdef UNIX
-    if (!styleOverrided) foreach (QString str, QStyleFactory::keys()) {
+    if (!styleOverrided) foreach(QString str, QStyleFactory::keys()) {
         qDebug() << "style" << str;
         if (str.contains("GTK+")) {
             a.setStyle(QStyleFactory::create(str));
